@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block titulo_tab %}{{ titulo }}{% endblock %}
+
+{% block estilos_extra %}
+<style>
+    .page-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.8rem; color: var(--verde); }
+    .badge {
+        background: var(--verde-l); color: var(--blanco);
+        padding: .3rem .8rem; border-radius: 20px;
+        font-family: Arial, sans-serif; font-size: .8rem;
+    }
+
+    /* Sidebar + content */
+    .layout { display: grid; grid-template-columns: 200px 1fr; gap: 2rem; }
+    .sidebar h3 {
+        font-family: Arial, sans-serif; font-size: .75rem; text-transform: uppercase;
+        letter-spacing: .08em; color: var(--gris); margin-bottom: .8rem;
+    }
+    .sidebar ul { list-style: none; }
+    .sidebar li a {
+        display: block; padding: .45rem .7rem; border-radius: 6px;
+        text-decoration: none; color: var(--texto);
+        font-family: Arial, sans-serif; font-size: .88rem;
+        transition: background .15s;
+    }
+    .sidebar li a:hover { background: #E8F4ED; color: var(--verde-m); }
+
+    .grid-catalogo { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 1.4rem; }
+
+    .card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        transition: transform .2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card-top {
+        background: linear-gradient(135deg, var(--verde) 0%, var(--verde-m) 100%);
+        padding: 1.2rem;
+        text-align: center;
+        font-size: 2rem;
+    }
+    .card-body { padding: 1.1rem; }
+    .card-cat { font-family: Arial, sans-serif; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--verde-l); }
+    .card-nombre { font-size: 1rem; font-weight: bold; margin: .3rem 0; }
+    .card-desc { font-size: .82rem; color: var(--gris); margin-bottom: .7rem; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .precio { font-size: 1.15rem; color: var(--verde-m); font-weight: bold; }
+    .stock-badge {
+        font-family: Arial, sans-serif; font-size: .72rem; padding: .2rem .5rem;
+        border-radius: 4px;
+    }
+    .stock-ok  { background: #D1FAE5; color: #065F46; }
+    .stock-no  { background: #FEE2E2; color: #991B1B; }
+
+    .empty { text-align: center; padding: 3rem; color: var(--gris); }
+    .empty p { font-size: 1.1rem; margin-top: 1rem; }
+
+    /* Paginación */
+    .paginacion {
+        display: flex; justify-content: center; gap: .5rem;
+        margin-top: 2rem; font-family: Arial, sans-serif;
+    }
+    .paginacion a, .paginacion span {
+        padding: .45rem .9rem; border-radius: 6px;
+        text-decoration: none; font-size: .88rem;
+        border: 1px solid var(--borde);
+    }
+    .paginacion a { color: var(--verde-m); }
+    .paginacion a:hover { background: var(--verde); color: var(--blanco); }
+    .paginacion .actual { background: var(--verde); color: var(--blanco); }
+</style>
+{% endblock %}
+
+{% block contenido %}
+
+<div class="page-header">
+    <h1>{{ titulo }}</h1>
+    {% if productos %}
+    <span class="badge">{{ productos|length }} producto{% if productos|length != 1 %}s{% endif %}</span>
+    {% endif %}
+</div>
+
+<div class="layout">
+
+    <!-- Sidebar: Categorías (usa {% url %} para no hardcodear) -->
+    <aside class="sidebar">
+        <h3>Categorías</h3>
+        <ul>
+            <li><a href="{% url 'catalogo:catalogo' %}">Todas</a></li>
+            {% for cat in categorias %}
+            <li>
+                <a href="{% url 'catalogo:por_categoria' cat.id %}">
+                    {{ cat.nombre|title }}
+                </a>
+            </li>
+            {% empty %}
+            <li style="color:var(--gris);font-size:.85rem;">Sin categorías</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <!-- Grid de productos -->
+    <section>
+        {% if productos %}
+        <div class="grid-catalogo">
+            {% for producto in productos %}
+            <div class="card">
+                <div class="card-top">🛒</div>
+                <div class="card-body">
+                    <div class="card-cat">
+                        {% if producto.categoria %}{{ producto.categoria.nombre }}{% else %}General{% endif %}
+                    </div>
+                    <div class="card-nombre">{{ producto.nombre|title }}</div>
+                    <div class="card-desc">{{ producto.descripcion|truncatechars:60 }}</div>
+                    <div class="card-footer">
+                        <span class="precio">S/. {{ producto.precio }}</span>
+                        {% if producto.stock > 0 %}
+                        <span class="stock-badge stock-ok">{{ producto.stock }} uds.</span>
+                        {% else %}
+                        <span class="stock-badge stock-no">Agotado</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size:.72rem;color:var(--gris);margin-top:.6rem;font-family:Arial,sans-serif;">
+                        {{ producto.fecha_creacion|date:"d M Y · H:i" }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginación (CBV ListView entrega is_paginated) -->
+        {% if is_paginated %}
+        <nav class="paginacion">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">‹ Anterior</a>
+            {% endif %}
+            <span class="actual">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Siguiente ›</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="empty">
+            <div style="font-size:3rem;">📦</div>
+            <p>No hay productos en esta categoría.</p>
+            <a href="{% url 'catalogo:catalogo' %}" style="color:var(--verde-m);">Ver todo el catálogo</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+{% endblock %}

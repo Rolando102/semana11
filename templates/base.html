@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo_tab %}Tienda {% endblock %}</title>
+    <style>
+        /* ── Reset & Variables ─────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde:    #1B4332;
+            --verde-m:  #2D6A4F;
+            --verde-l:  #52B788;
+            --dorado:   #D4A017;
+            --crema:    #F8F4EC;
+            --texto:    #1A1A1A;
+            --gris:     #6B7280;
+            --borde:    #E5E0D8;
+            --blanco:   #FFFFFF;
+            --sombra:   0 2px 12px rgba(0,0,0,.08);
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--crema);
+            color: var(--texto);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Navbar ─────────────────────────────────────── */
+        nav {
+            background: var(--verde);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.3);
+        }
+
+        .nav-brand {
+            color: var(--dorado);
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: .04em;
+            text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+        .nav-links a {
+            color: #C8D8C0;
+            text-decoration: none;
+            font-family: 'Arial', sans-serif;
+            font-size: .9rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            transition: color .2s;
+        }
+
+        .nav-links a:hover { color: var(--dorado); }
+
+        /* ── Contenido principal ─────────────────────────── */
+        main { flex: 1; padding: 2.5rem 2rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+        /* ── Footer ──────────────────────────────────────── */
+        footer {
+            background: var(--verde);
+            color: #94A89A;
+            text-align: center;
+            padding: 1.2rem;
+            font-family: 'Arial', sans-serif;
+            font-size: .8rem;
+            letter-spacing: .04em;
+        }
+
+        footer span { color: var(--dorado); }
+
+        /* ── Mensajes flash ──────────────────────────────── */
+        .mensajes { margin-bottom: 1.5rem; }
+        .mensaje {
+            padding: .75rem 1.2rem;
+            border-radius: 6px;
+            margin-bottom: .5rem;
+            font-family: 'Arial', sans-serif;
+            font-size: .9rem;
+        }
+        .mensaje.success { background: #D1FAE5; border-left: 4px solid #10B981; }
+        .mensaje.error   { background: #FEE2E2; border-left: 4px solid #EF4444; }
+        .mensaje.info    { background: #DBEAFE; border-left: 4px solid #3B82F6; }
+
+        /* ── Bloques que las sub-plantillas sobrescriben ─── */
+        {% block estilos_extra %}{% endblock %}
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="nav-brand" href="{% url 'catalogo:home' %}">🌿 Tienda</a>
+    <ul class="nav-links">
+        <li><a href="{% url 'catalogo:home' %}">Inicio</a></li>
+        <li><a href="{% url 'catalogo:catalogo' %}">Catálogo</a></li>
+        <li><a href="/admin/">Admin</a></li>
+    </ul>
+</nav>
+
+<main>
+    {% if messages %}
+    <div class="mensajes">
+        {% for msg in messages %}
+        <div class="mensaje {{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block contenido %}{% endblock %}
+</main>
+
+<footer>
+    <p>Desarrollo de Aplicaciones Web · <span>UNCP 2026</span> · Django {{ django_version|default:"5.x" }}</p>
+</footer>
+
+</body>
+</html>

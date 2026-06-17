@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block titulo_tab %}{{ titulo }} — Inicio{% endblock %}
+
+{% block estilos_extra %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, var(--verde) 0%, var(--verde-m) 100%);
+        border-radius: 12px;
+        padding: 3.5rem 2.5rem;
+        color: var(--blanco);
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero::after {
+        content: '';
+        position: absolute;
+        right: -60px; top: -60px;
+        width: 240px; height: 240px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.05);
+    }
+    .hero h1 {
+        font-size: 2.4rem;
+        color: var(--dorado);
+        margin-bottom: .5rem;
+        position: relative;
+        z-index: 1;
+    }
+    .hero p { font-size: 1.05rem; color: #B7D4C4; position: relative; z-index: 1; }
+
+    .stats { display: flex; gap: 1.5rem; margin: 2rem 0; }
+    .stat-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: 1.5rem 2rem;
+        text-align: center;
+        flex: 1;
+        box-shadow: var(--sombra);
+    }
+    .stat-num { font-size: 2.2rem; font-weight: bold; color: var(--verde-m); }
+    .stat-lbl { font-family: Arial, sans-serif; font-size: .8rem; color: var(--gris); text-transform: uppercase; letter-spacing: .06em; }
+
+    .seccion-titulo {
+        font-size: 1.4rem;
+        color: var(--verde);
+        border-left: 4px solid var(--dorado);
+        padding-left: .9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 1.5rem; }
+
+    .tarjeta {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: 1.4rem;
+        box-shadow: var(--sombra);
+        transition: transform .2s, box-shadow .2s;
+    }
+    .tarjeta:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    .tarjeta-cat {
+        font-family: Arial, sans-serif;
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--verde-l);
+        margin-bottom: .4rem;
+    }
+    .tarjeta h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+    .tarjeta-precio { font-size: 1.3rem; color: var(--verde-m); font-weight: bold; }
+    .tarjeta-stock { font-family: Arial, sans-serif; font-size: .8rem; color: var(--gris); margin-top: .3rem; }
+
+    .btn-ver {
+        display: inline-block;
+        margin-top: 2rem;
+        background: var(--verde);
+        color: var(--blanco);
+        padding: .8rem 2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-family: Arial, sans-serif;
+        font-size: .9rem;
+        letter-spacing: .04em;
+        transition: background .2s;
+    }
+    .btn-ver:hover { background: var(--verde-m); }
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="hero">
+    <h1>Bienvenido al Catálogo</h1>
+    <p>Explora nuestros productos destacados y descubre lo que tenemos para ofrecerte.</p>
+</div>
+<!-- Estadísticas con filtro |add (ejemplo de filtro Django) -->
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-num">{{ total_productos }}</div>
+        <div class="stat-lbl">Productos Disponibles</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ total_categorias }}</div>
+        <div class="stat-lbl">Categorías</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ total_productos|add:total_categorias }}</div>
+        <div class="stat-lbl">Total Registros</div>
+    </div>
+</div>
+
+<!-- Productos destacados — ejemplo de uso de {% templatetag openblock %}for...in{% templatetag closeblock %} y {% templatetag openblock %}if{% templatetag closeblock %} -->
+<h2 class="seccion-titulo">Productos Destacados</h2>
+
+{% if productos_destacados %}
+<div class="grid-productos">
+    {% for producto in productos_destacados %}
+    <div class="tarjeta">
+        {% if producto.categoria %}
+        <div class="tarjeta-cat">{{ producto.categoria.nombre|upper }}</div>
+        {% else %}
+        <div class="tarjeta-cat">Sin categoría</div>
+        {% endif %}
+
+        <h3>{{ producto.nombre|title }}</h3>
+        <p style="font-size:.88rem;color:var(--gris);margin:.4rem 0;">
+            {{ producto.descripcion|truncatechars:70 }}
+        </p>
+        <div class="tarjeta-precio">S/. {{ producto.precio }}</div>
+        <div class="tarjeta-stock">
+            {% if producto.stock > 0 %}
+                ✅ Stock: {{ producto.stock }} unidades
+            {% else %}
+                ❌ Sin stock
+            {% endif %}
+        </div>
+        <div style="font-size:.75rem;color:var(--gris);margin-top:.5rem;font-family:Arial,sans-serif;">
+            Agregado: {{ producto.fecha_creacion|date:"d/m/Y" }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p style="color:var(--gris);font-style:italic;">No hay productos disponibles aún. Agrega desde el panel Admin.</p>
+{% endif %}
+
+<a class="btn-ver" href="{% url 'catalogo:catalogo' %}">Ver catálogo completo →</a>
+
+{% endblock %}
